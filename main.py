@@ -17,18 +17,26 @@ OUTPUT_PATH = "/output/entry.txt"
 MAX_CHARS = 200
 
 
+def deliver(line: str) -> str:
+    """Write the excuse where the judge reads it; return the path."""
+    folder = os.path.dirname(OUTPUT_PATH)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    for target in (OUTPUT_PATH, "entry.txt"):
+        try:
+            with open(target, "w", encoding="utf-8") as handle:
+                handle.write(line + "\n")
+            return target
+        except OSError:
+            continue
+    raise OSError("nowhere writable to leave the excuse")
+
+
 def main() -> None:
-    line = " ".join(LINE.split())
-    assert 1 <= len(line) <= MAX_CHARS, len(line)
-    directory = os.path.dirname(OUTPUT_PATH)
-    if directory:
-        os.makedirs(directory, exist_ok=True)
-    try:
-        with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
-            handle.write(line + "\n")
-    except OSError:
-        with open("entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(line + "\n")
+    excuse = " ".join(LINE.split())
+    if not 1 <= len(excuse) <= MAX_CHARS:
+        raise ValueError(f"excuse is {len(excuse)} chars, gate is {MAX_CHARS}")
+    deliver(excuse)
 
 
 if __name__ == "__main__":
